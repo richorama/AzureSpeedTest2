@@ -6,12 +6,14 @@
     "watch": "watchify -v -t babelify index.jsx -g [ envify --NODE_ENV development ] -o index.min.js",
     "build": "npm run lint && npm run browserify",
     "lint": "eslint . --ext .js --ext .jsx",
-    "browserify": "browserify -t babelify index.jsx -g [ envify --NODE_ENV production ] | uglifyjs --compress --mangle > index.min.js",
+    "browserify": "cp node_modules/leaflet/dist/leaflet.css leaflet.css && cp node_modules/leaflet/LICENSE leaflet.LICENSE.txt && browserify -t babelify index.jsx -g [ envify --NODE_ENV production ] | uglifyjs --compress --mangle > index.min.js",
+    "test:map": "node --test test/geography-test.mjs",
     "test": "node test/cb-endpoints-test.mjs",
     "test:endpoints": "node test/cb-endpoints-test.mjs"
   },
   "author": "Richard Astbury",
   "dependencies": {
+    "leaflet": "^1.9.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-sparklines": "^1.7.0"

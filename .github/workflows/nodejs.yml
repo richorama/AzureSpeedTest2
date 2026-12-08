@@ -24,6 +24,8 @@ jobs:
       run: npm run build
       env:
         CI: true
+    - name: Test experimental map
+      run: npm run test:map
     - name: Test cb.json endpoints
       run: npm run test:endpoints
       env:

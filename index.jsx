@@ -2,6 +2,7 @@ const React = require('react')
 const { createRoot } = require('react-dom/client')
 import * as speedtest from './lib/speed-test.js'
 import * as history from './lib/history.js'
+import RegionMap from './lib/region-map.jsx'
 const sl = require('react-sparklines')
 const { Sparklines, SparklinesLine } = sl
 
@@ -446,6 +447,7 @@ const Table = ({ history = [], blockList = [], stats = {} }) => {
         <PauseToggle />
         <ThemeToggle />
       </div>
+      <RegionMap history={history} blockList={blockList} />
       <section className="results-panel" aria-labelledby="results-title">
         <div className="results-heading">
           <div>

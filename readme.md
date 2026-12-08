@@ -15,6 +15,21 @@ $ npm install
 $ npm run build
 ```
 
+## Experimental region map
+
+The map is initially collapsed; select "Show map" to activate it and load tiles.
+It shows approximate region/city centres, not exact datacenter locations.
+The three responding regions with the lowest average latency are highlighted.
+The marker is the spherical centre of these regions, weighted by inverse average
+latency (with a 1 ms minimum). It is not a location estimate or triangulation:
+HTTP overhead, asymmetric routing and VPNs mean RTT cannot reliably be converted
+to distance. You may be outside the area between the regions. No browser location
+permission is requested.
+The map uses Esri's light gray basemap and needs internet access to display it.
+`npm run build` also copies Leaflet's stylesheet to `leaflet.css` and its license
+to `leaflet.LICENSE.txt`; deploy both alongside `index.html` and `index.min.js`.
+Run `npm run test:map` for offline map and estimation tests.
+
 ## Adding Regions
 
 Not all regions are available to everyone. I have added the regions that are generally available to all,
