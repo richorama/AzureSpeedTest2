@@ -14,196 +14,444 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <style>
         :root {
-            --bg-color: #ffffff;
-            --text-color: #212529;
-            --jumbotron-bg: #e9ecef;
+            color-scheme: light;
+            --bg-color: #f5f7f9;
+            --text-color: #172b3a;
+            --muted-color: #576b7a;
+            --accent-color: #08767b;
+            --accent-soft: #e3f3f1;
             --table-bg: #ffffff;
-            --table-hover-bg: #f8f9fa;
-            --table-header-bg: #e9ecef;
-            --table-border-color: #dee2e6;
-            --progress-bg: #e9ecef;
-            --badge-bg: #dc3545;
-            --sparkline-color: #B8BABC;
-            --row-gradient-color: #e9ecef;
+            --table-hover-bg: #edf5f5;
+            --table-header-bg: #fafcfc;
+            --table-border-color: #e1e8ed;
+            --progress-bg: #e1e8ed;
+            --sparkline-color: #368b91;
+            --row-gradient-color: #edf7f5;
+            --panel-shadow: 0 8px 32px rgba(23, 43, 58, 0.04);
         }
 
         [data-theme="dark"] {
-            --bg-color: #212529;
-            --text-color: #f8f9fa;
-            --jumbotron-bg: #343a40;
-            --table-bg: #2b3035;
-            --table-hover-bg: #343a40;
-            --table-header-bg: #24282d;
-            --table-border-color: #495057;
-            --progress-bg: #495057;
-            --badge-bg: #dc3545;
-            --sparkline-color: #6c757d;
-            --row-gradient-color: #343a40;
+            color-scheme: dark;
+            --bg-color: #10191f;
+            --text-color: #e3edf3;
+            --muted-color: #9cabb8;
+            --accent-color: #76d4cc;
+            --accent-soft: #1c3539;
+            --table-bg: #17232c;
+            --table-hover-bg: #21343f;
+            --table-header-bg: #192831;
+            --table-border-color: #2b3c47;
+            --progress-bg: #2b3c47;
+            --sparkline-color: #6bb6b4;
+            --row-gradient-color: #1b3238;
+            --panel-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
         }
 
         @media (prefers-color-scheme: dark) {
             :root:not([data-theme="light"]) {
-                --bg-color: #212529;
-                --text-color: #f8f9fa;
-                --jumbotron-bg: #343a40;
-                --table-bg: #2b3035;
-                --table-hover-bg: #343a40;
-                --table-header-bg: #24282d;
-                --table-border-color: #495057;
-                --progress-bg: #495057;
-                --badge-bg: #dc3545;
-                --sparkline-color: #6c757d;
-                --row-gradient-color: #343a40;
+                color-scheme: dark;
+                --bg-color: #10191f;
+                --text-color: #e3edf3;
+                --muted-color: #9cabb8;
+                --accent-color: #76d4cc;
+                --accent-soft: #1c3539;
+                --table-bg: #17232c;
+                --table-hover-bg: #21343f;
+                --table-header-bg: #192831;
+                --table-border-color: #2b3c47;
+                --progress-bg: #2b3c47;
+                --sparkline-color: #6bb6b4;
+                --row-gradient-color: #1b3238;
+                --panel-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
             }
         }
 
         body {
+            position: relative;
+            margin: 0;
             background-color: var(--bg-color);
             color: var(--text-color);
-            transition: background-color 0.3s ease, color 0.3s ease;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.6;
         }
 
-        .jumbotron {
-            background-color: var(--jumbotron-bg);
+        .container {
+            max-width: 1120px;
+            padding-right: 24px;
+            padding-left: 24px;
+        }
+
+        a {
+            color: var(--accent-color);
+            text-underline-offset: 3px;
+        }
+
+        a:hover {
             color: var(--text-color);
         }
 
-        .table {
-            background-color: var(--table-bg);
+        :focus-visible {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 4px;
+        }
+
+        .text-muted {
+            color: var(--muted-color) !important;
+        }
+
+        .hero {
+            padding: 48px 0 36px;
+        }
+
+        .eyebrow {
+            margin: 0 0 20px;
+            color: var(--accent-color);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin-bottom: 12px;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            letter-spacing: -0.045em;
+            line-height: 1.15;
+        }
+
+        .hero p:last-child {
+            max-width: 620px;
+            margin-bottom: 0;
+            color: var(--muted-color);
+            font-size: 1.05rem;
+        }
+
+        .test-controls {
+            position: absolute;
+            top: 38px;
+            right: max(24px, calc((100% - 1120px) / 2 + 24px));
+            display: flex;
+            gap: 8px;
+        }
+
+        .theme-toggle,
+        .pause-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 42px;
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid var(--table-border-color);
+            border-radius: 10px;
+            background: var(--table-bg);
             color: var(--text-color);
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
         }
 
-        .table thead th {
-            background-color: var(--table-header-bg);
-            color: var(--text-color);
-            border-color: var(--table-border-color);
+        .theme-toggle svg,
+        .pause-toggle svg {
+            display: block;
+            width: 18px;
+            height: 18px;
         }
 
-        .table .thead-light th {
-            background-color: var(--table-header-bg) !important;
-            color: var(--text-color) !important;
-            border-color: var(--table-border-color) !important;
+        .theme-toggle:hover,
+        .pause-toggle:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent-color);
         }
 
-        .table td, .table th {
-            border-color: var(--table-border-color);
+        .results-panel,
+        .warmup-panel {
+            border: 1px solid var(--table-border-color);
+            border-radius: 16px;
+            background: var(--table-bg);
+            box-shadow: var(--panel-shadow);
+            overflow: hidden;
         }
 
-        .table-hover tbody tr:hover {
-            background-color: var(--table-hover-bg);
-            color: var(--text-color);
+        .warmup-panel {
+            padding: 48px 24px;
+        }
+
+        .warmup-panel h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .warmup-panel .text-info,
+        .warmup-panel .text-primary {
+            color: var(--accent-color) !important;
         }
 
         .progress {
             background-color: var(--progress-bg);
+            border-radius: 8px;
         }
 
-        .theme-toggle {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            z-index: 1000;
-            background: transparent;
-            border: none;
-            border-radius: 50%;
-            width: 30px;
-            height: 30px;
+        .progress-bar {
+            background-color: var(--accent-color);
+        }
+
+        .results-heading {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            padding: 0;
-            color: var(--text-color);
+            justify-content: space-between;
+            gap: 16px;
+            padding: 24px;
         }
 
-        .theme-toggle svg {
-            display: block;
+        .results-heading h2 {
+            margin: 0 0 4px;
+            font-size: 1.1rem;
+            font-weight: 650;
         }
 
-        .theme-toggle:hover {
-            transform: scale(1.1);
+        .results-heading p {
+            margin: 0;
+            color: var(--muted-color);
+            font-size: 0.8rem;
         }
 
-        .pause-toggle {
-            position: absolute;
-            top: 20px;
-            right: 60px;
-            z-index: 1000;
-            background: transparent;
-            border: none;
-            border-radius: 50%;
-            width: 30px;
-            height: 30px;
+        .results-stats {
             display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            padding: 0;
-            color: var(--text-color);
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--muted-color);
         }
 
-        .pause-toggle svg {
-            display: block;
+        .results-stats span {
+            padding: 5px 10px;
+            border-radius: 6px;
+            background: var(--bg-color);
         }
 
-        .pause-toggle:hover {
-            transform: scale(1.1);
-        }
- 
-        .icon {
-            width: 25px;
-            margin-right: 8px;
+        .results-stats .responding {
+            color: var(--accent-color);
+            background: var(--accent-soft);
         }
 
         .results-table {
-            margin-bottom: 75px;
-        }
-
-        tr {
-            display: flex;
             width: 100%;
+            margin-bottom: 0;
+            table-layout: fixed;
+            color: var(--text-color);
         }
 
-        td,
-        th {
-            flex: 1;
+        .results-table thead th {
+            padding: 12px 24px;
+            border-top: 1px solid var(--table-border-color);
+            border-bottom: 1px solid var(--table-border-color);
+            background: var(--table-header-bg);
+            color: var(--muted-color);
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
         }
 
-        svg {
-            width: 200px;
-            height: 100%;
+        .results-table td {
+            padding: 14px 24px;
+            border-color: var(--table-border-color);
+            vertical-align: middle;
+        }
 
+        .results-table th:first-child {
+            width: 50%;
+        }
+
+        .results-table th:nth-child(2) {
+            width: 23%;
+        }
+
+        .table-hover tbody tr:hover td {
+            background-color: var(--table-hover-bg);
+            color: var(--text-color);
+        }
+
+        .region {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .icon {
+            width: 26px;
+            max-height: 20px;
+            flex-shrink: 0;
+            border-radius: 3px;
+        }
+
+        .region-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .region-location {
+            display: block;
+            margin-top: 1px;
+            font-size: 0.75rem;
+        }
+
+        .badge-light {
+            margin-left: 6px;
+            background: var(--accent-soft);
+            color: var(--accent-color);
+            font-size: 0.65rem;
+            font-weight: 600;
+            vertical-align: middle;
+        }
+
+        .latency {
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 1.05rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .latency-unit {
+            margin-left: 4px;
+            color: var(--muted-color);
+            font-size: 0.75rem;
+            font-weight: 400;
+        }
+
+        .history-cell svg {
+            display: block;
+            width: 100%;
+            max-width: 220px;
+            height: 40px;
+        }
+
+        .blocked-row .badge-danger {
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            line-height: 1.4;
+        }
+
+        .btn-outline-primary {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .btn-outline-primary:hover {
+            border-color: var(--accent-color);
+            background: var(--accent-color);
+            color: var(--bg-color);
+        }
+
+        .site-footer {
+            padding: 40px 0 24px;
+            color: var(--muted-color);
+            font-size: 0.8rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 0.8fr 1.4fr 1fr;
+            gap: 32px;
+        }
+
+        .site-footer h2 {
+            margin-bottom: 16px;
+            color: var(--text-color);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .site-footer p {
+            margin-bottom: 12px;
+        }
+
+        .site-footer li {
+            margin-bottom: 6px;
+        }
+
+        .disclaimer {
+            margin: 24px 0 0;
+            padding-top: 20px;
+            border-top: 1px solid var(--table-border-color);
+            font-size: 0.75rem;
         }
 
         @media screen and (max-width:770px) {
             .no-mobile {
                 display: none;
             }
+
+            .hero {
+                padding-top: 96px;
+                padding-bottom: 28px;
+            }
+
+            .test-controls {
+                top: 24px;
+            }
+
+            .results-table th:first-child {
+                width: 65%;
+            }
+
+            .results-table th:nth-child(2) {
+                width: 35%;
+            }
+
+            .results-table td,
+            .results-table thead th {
+                padding: 12px 16px;
+            }
+
+            .region {
+                gap: 10px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="jumbotron">
+    <header class="hero">
         <div class="container">
-            <h1 class="display-4">Azure Speed Test 2.0</h1>
-            <p class="lead">Measuring the latency from your web browser to the Blob Storage Service in each of the
-                Microsoft Azure Data Centers.</p>
+            <p class="eyebrow">Azure Speed Test 2.0</p>
+            <h1>Find your closest Azure region.</h1>
+            <p>Live latency from your browser to Azure Blob Storage, worldwide.
+                Lower latency means a shorter round trip.</p>
         </div>
-    </div>
-    <div class="container">
+    </header>
+    <main class="container">
         <div id="content">
-            <div class="text-center mt-5">
+            <div class="warmup-panel text-center">
                 <div class="spinner-border text-primary mb-3" role="status">
                     <span class="sr-only">Loading...</span>
                 </div>
-                <h4>Initializing Azure Speed Test</h4>
+                <h2>Finding your fastest connections</h2>
                 <p class="text-muted">Loading test infrastructure...</p>
             </div>
         </div>
-    </div>
+    </main>
 
     <noscript>You need to enabled JavaScript for this web application to work.</noscript>
 

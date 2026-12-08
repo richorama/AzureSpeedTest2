@@ -214,6 +214,7 @@ const PauseToggle = () => {
           <rect x="14" y="4" width="4" height="16"/>
         </svg>
       )}
+      <span>{paused ? 'Resume' : 'Pause'}</span>
     </button>
   )
 }
@@ -229,14 +230,16 @@ const ProgressIndicator = ({ progress }) => {
   
   return (
     <div>
-      <ThemeToggle />
-      <PauseToggle />
-      <div className="text-center mt-5">
+      <div className="test-controls">
+        <PauseToggle />
+        <ThemeToggle />
+      </div>
+      <div className="warmup-panel text-center">
       <div className="mb-4">
         <div className="spinner-border text-primary mb-3" role="status">
           <span className="sr-only">Loading...</span>
         </div>
-        <h4>Initializing Azure Speed Test</h4>
+        <h2>Finding your fastest connections</h2>
         <p className="text-muted">
           {phase === 'warmup' ? 
             'Warming up connections to all Azure regions...' : 
@@ -299,8 +302,6 @@ const getCSSVariables = () => {
   if (!cssVariablesCache) {
     const styles = getComputedStyle(document.documentElement)
     cssVariablesCache = {
-      gradientColor: styles.getPropertyValue('--row-gradient-color').trim(),
-      bgColor: styles.getPropertyValue('--table-bg').trim(),
       sparklineColor: styles.getPropertyValue('--sparkline-color').trim()
     }
   }
@@ -314,32 +315,28 @@ const getCSSVariables = () => {
  */
 const renderRow = (item) => {
   const percentage = Math.min(Math.round(item.percent || 0), 100)
-  const { gradientColor, bgColor, sparklineColor } = getCSSVariables()
+  const { sparklineColor } = getCSSVariables()
   
   const rowStyle = {
-    backgroundImage: `linear-gradient(to right, ${gradientColor} ${percentage}%, ${bgColor} ${percentage}%)`
+    backgroundImage: `linear-gradient(to right, var(--row-gradient-color) ${percentage}%, var(--table-bg) ${percentage}%)`
   }
 
   return (
     <tr key={item.name} style={rowStyle}>
       <td>
-        {renderFlag(item)}
-        {item.name}
-        {item.location && (
-          <small className="text-muted" style={{ marginLeft: '8px' }}>
-            {item.location}
-            {item.availabilityZones && (
-              <span className="badge badge-light" style={{ marginLeft: '6px', fontSize: '0.7em' }}>
-                AZ
-              </span>
-            )}
-          </small>
-        )}
+        <div className="region">
+          {renderFlag(item)}
+          <div>
+            <span className="region-name">{item.name}</span>
+            {item.availabilityZones && <span className="badge badge-light" title="Availability zones supported">AZ</span>}
+            {item.location && <small className="region-location text-muted">{item.location}</small>}
+          </div>
+        </div>
       </td>
-      <td>
-        {Math.round(item.average)}ms
+      <td className="latency">
+        {Math.round(item.average)}<span className="latency-unit">ms</span>
       </td>
-      <td style={{ padding: 0 }} className="no-mobile">
+      <td className="history-cell no-mobile">
         {item.values && item.values.length > 0 && (
           <Sparklines
             data={item.values}
@@ -379,18 +376,14 @@ const renderError = (item, historyData) => {
   return (
     <tr key={item.name} className="blocked-row">
       <td>
-        {renderFlag(item)}
-        {item.name}
-        {item.location && (
-          <small className="text-muted" style={{ marginLeft: '8px' }}>
-            {item.location}
-            {item.availabilityZones && (
-              <span className="badge badge-light" style={{ marginLeft: '6px', fontSize: '0.7em' }}>
-                AZ
-              </span>
-            )}
-          </small>
-        )}
+        <div className="region">
+          {renderFlag(item)}
+          <div>
+            <span className="region-name">{item.name}</span>
+            {item.availabilityZones && <span className="badge badge-light" title="Availability zones supported">AZ</span>}
+            {item.location && <small className="region-location text-muted">{item.location}</small>}
+          </div>
+        </div>
       </td>
       <td>
         <span className="badge badge-danger">NO RESPONSE</span>
@@ -405,12 +398,13 @@ const renderError = (item, historyData) => {
           className="btn btn-sm btn-outline-primary"
           onClick={handleRetry}
           title={`Retry ${item.name}`}
+          aria-label={`Retry ${item.name}`}
           style={{ marginLeft: '8px' }}
         >
           Retry
         </button>
       </td>
-      <td style={{ padding: 0 }} className="no-mobile">
+      <td className="history-cell no-mobile">
         {historyData && historyData.values && historyData.values.length > 0 && (
           <Sparklines
             data={historyData.values}
@@ -448,37 +442,41 @@ const Table = ({ history = [], blockList = [], stats = {} }) => {
   
   return (
     <div>
-      <ThemeToggle />
-      <PauseToggle />
-      <div className="mb-3">
-        <small className="text-muted">
-          Testing {history.length + blockList.length} Azure regions | {' '}
-          {history.length} responding | {' '}
-          {blockList.length} not responding | {' '}
-          {stats.requestsPerSecond ? Math.round(stats.requestsPerSecond) : '0'} req/sec
-          {' | '}
-          <span className="badge badge-light" style={{ fontSize: '0.8em' }}>AZ</span> = Availability Zones Supported
-        </small>
+      <div className="test-controls">
+        <PauseToggle />
+        <ThemeToggle />
       </div>
+      <section className="results-panel" aria-labelledby="results-title">
+        <div className="results-heading">
+          <div>
+            <h2 id="results-title">Your connection to Azure</h2>
+            <p>{history.length + blockList.length} regions, ranked by average latency. AZ = availability zones supported.</p>
+          </div>
+          <div className="results-stats">
+            <span className="responding">{history.length} responding</span>
+            <span>{blockList.length} not responding</span>
+            <span>{stats.requestsPerSecond ? Math.round(stats.requestsPerSecond) : '0'} req/sec</span>
+          </div>
+        </div>
+        <table className="table results-table table-hover">
+          <thead>
+            <tr>
+              <th scope="col">Region</th>
+              <th scope="col">Avg. latency</th>
+              <th scope="col" className="no-mobile">History</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sortedHistory.map(renderRow)}
+            {blockList.map(item => renderError(item, historyByDomain[item.domain]))}
+          </tbody>
+        </table>
+      </section>
       
-      <table className="table results-table table-hover">
-        <thead className="thead-light">
-          <tr>
-            <th scope="col">Data Center</th>
-            <th scope="col">Average Latency</th>
-            <th scope="col" className="no-mobile">History</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sortedHistory.map(renderRow)}
-          {blockList.map(item => renderError(item, historyByDomain[item.domain]))}
-        </tbody>
-      </table>
-      
-      <footer className="mt-5">
-        <div className="row">
-          <div className="col-md-6">
-            <h6>About</h6>
+      <footer className="site-footer">
+        <div className="footer-grid">
+          <div>
+            <h2>Open source, worldwide</h2>
             <p>
               <a href="https://github.com/richorama/AzureSpeedTest2" target="_blank" rel="noopener noreferrer">
                 Fork on GitHub
@@ -489,8 +487,8 @@ const Table = ({ history = [], blockList = [], stats = {} }) => {
             </p>
           </div>
           
-          <div className="col-md-6">
-            <h6>Contributors</h6>
+          <div>
+            <h2>Made possible by</h2>
             <ul className="list-unstyled">
               <li><a href="https://github.com/TimNilimaa" target="_blank" rel="noopener noreferrer">Tim Nilimaa</a> - Regional contributions and code improvements</li>
               <li><a href="https://github.com/ncareau" target="_blank" rel="noopener noreferrer">NMC</a> - Canada storage accounts</li>
@@ -499,13 +497,8 @@ const Table = ({ history = [], blockList = [], stats = {} }) => {
               <li><a href="https://github.com/JanuszNowak" target="_blank" rel="noopener noreferrer">Janusz Nowak</a> - Denmark East account</li>
             </ul>
           </div>
-        </div>
-        
-        <hr />
-        
-        <div className="row">
-          <div className="col-12">
-            <h6>Resources</h6>
+          <div>
+            <h2>Explore Azure</h2>
             <p>
               Visit the <a href="https://azure.microsoft.com/en-us/regions/" target="_blank" rel="noopener noreferrer">Azure regions page</a> for
               a map of all data centers and the <a href="https://azure.microsoft.com/en-us/regions/services/" target="_blank" rel="noopener noreferrer">feature matrix</a>.
@@ -513,16 +506,12 @@ const Table = ({ history = [], blockList = [], stats = {} }) => {
             <p>
               Missing a data center? See <a href="https://github.com/richorama/AzureSpeedTest2/issues/12" target="_blank" rel="noopener noreferrer">this issue</a> for more information.
             </p>
-            
-            <div className="alert alert-info" role="alert">
-              <small>
-                <strong>Disclaimer:</strong> The latency times are indicative only and do not represent 
-                the maximum performance achievable from Microsoft Azure. Use this website purely as a tool 
-                to gauge which Azure Data Center could be the best for your location.
-              </small>
-            </div>
           </div>
         </div>
+        <p className="disclaimer">
+          Latency is indicative, not a measure of maximum Azure performance.
+          Use these results as a guide to choosing a region for your location.
+        </p>
       </footer>
     </div>
   )
